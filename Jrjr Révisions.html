@@ -1,0 +1,906 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jrjr Révisions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: one-screen app — header, scrolling view, bottom tab bar; full-screen overlay for practice sessions.
+   Identity: the six Jrjr colour words (-wa) colour-code every theme. */
+:root{
+  --bg:#F2F1F7; --surface:#FFFFFF; --surface2:#E9E7F2; --ink:#17152A; --muted:#625E78; --line:#DCD9E8;
+  --accent:#2F55E4; --accent-ink:#FFFFFF; --accent-soft:#E2E8FD;
+  --riwa:#DB3B45; --owa:#E96E1E; --tewa:#C99800; --gewa:#1F925A; --huwa:#2F6BEA; --mawa:#8448DD;
+  --good:#1C9356; --good-soft:#DDF3E6; --bad:#D3364A; --bad-soft:#FBE2E5; --warn:#B87A00;
+  --f-display:'Unbounded','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --f-body:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --r:20px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(23,21,42,.06),0 6px 20px -8px rgba(23,21,42,.12);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F0E1A; --surface:#1A182C; --surface2:#24213A; --ink:#EFEEF8; --muted:#A29EBB; --line:#2E2B47;
+  --accent:#7B93FF; --accent-ink:#0D0C18; --accent-soft:#232A52;
+  --riwa:#FF6A72; --owa:#FF9A55; --tewa:#F0C64A; --gewa:#4ECB8C; --huwa:#709CFF; --mawa:#B48DFF;
+  --good:#4ECB8C; --good-soft:#163527; --bad:#FF6B7B; --bad-soft:#3D1B24; --warn:#F0C64A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -10px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F0E1A; --surface:#1A182C; --surface2:#24213A; --ink:#EFEEF8; --muted:#A29EBB; --line:#2E2B47;
+  --accent:#7B93FF; --accent-ink:#0D0C18; --accent-soft:#232A52;
+  --riwa:#FF6A72; --owa:#FF9A55; --tewa:#F0C64A; --gewa:#4ECB8C; --huwa:#709CFF; --mawa:#B48DFF;
+  --good:#4ECB8C; --good-soft:#163527; --bad:#FF6B7B; --bad-soft:#3D1B24; --warn:#F0C64A;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -10px rgba(0,0,0,.5); color-scheme:dark}
+
+[hidden]{display:none!important}
+html{box-sizing:border-box;height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.jr{font-family:var(--f-display);letter-spacing:-.01em}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px 6px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:-.04em}
+.logo-name{font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1}
+.wa{display:flex;gap:3px;margin-top:5px}
+.wa i{width:7px;height:7px;border-radius:50%;display:block}
+.sync{margin-left:auto;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;text-align:right}
+.sync b{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync.cloud b{background:var(--good)} .sync.err b{background:var(--warn)}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-block:8px 28px}
+.stack{display:flex;flex-direction:column;gap:22px}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:1px solid var(--line);background:var(--surface);padding-block:6px 4px}
+.tabs button{background:none;border:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current="page"]{color:var(--accent)}
+
+h1,h2,h3{margin:0;text-wrap:balance}
+.h-sec{font-family:var(--f-display);font-size:15px;font-weight:600;display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.h-sec small{font-family:var(--f-body);font-size:13px;color:var(--muted);font-weight:500}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+
+.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:16px;background:var(--surface2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s ease}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.big{width:100%;padding:17px 18px;font-size:17px;border-radius:16px}
+.btn.ghost{background:none;color:var(--muted);font-weight:600}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1fr auto;gap:14px 16px;align-items:center}
+.hero h1{font-family:var(--f-display);font-size:clamp(34px,10vw,46px);font-weight:800;line-height:.95;letter-spacing:-.03em}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.hero .btn{grid-column:1/-1}
+.ring{position:relative;width:86px;height:86px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .lbl b{font-family:var(--f-display);font-size:20px}
+.ring .lbl span{font-size:11px;color:var(--muted);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-family:var(--f-display);font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:74px;margin-top:4px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.week i{display:block;width:100%;max-width:26px;border-radius:6px;background:var(--surface2);min-height:5px}
+.week i.on{background:var(--accent)}
+.week span{font-size:11px;color:var(--muted)}
+.wod{position:relative;overflow:hidden;--c:var(--huwa);background:color-mix(in srgb,var(--c) 13%,var(--surface));border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
+.wod .w{font-family:var(--f-display);font-size:30px;font-weight:700;line-height:1.05;margin:6px 0 2px;overflow-wrap:anywhere}
+.wod .f{font-size:17px;font-weight:600}
+.wod .n{font-size:14px;color:var(--muted);margin-top:6px}
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.theme{--c:var(--huwa);text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.theme .t1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.theme b{font-size:15px}
+.theme small{font-size:11px;font-family:var(--f-display);color:var(--c);font-weight:600}
+.bar{height:7px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:9px}
+.theme .meta{font-size:12px;color:var(--muted)}
+
+/* Exercises */
+.drills{display:grid;gap:10px}
+.drill{--c:var(--huwa);display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
+.drill .ic{width:52px;height:52px;border-radius:15px;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--c);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:17px}
+.drill b{display:block;font-size:16.5px}
+.drill span{font-size:13.5px;color:var(--muted)}
+.drill .go{color:var(--muted);font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{--c:var(--accent);border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 15%,var(--surface));border-color:var(--c);color:var(--ink)}
+.opt-row{display:flex;flex-direction:column;gap:10px}
+
+/* Lexicon */
+.search{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;font-size:16px}
+.lex{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lex-row{display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px 11px 14px;border-top:1px solid var(--line)}
+.lex-row:first-child{border-top:0}
+.lex-row .dot{width:10px;height:10px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line)}
+.lex-row .dot.s1{background:color-mix(in srgb,var(--accent) 45%,var(--surface));border-color:transparent}
+.lex-row .dot.s2{background:var(--good);border-color:transparent}
+.lex-row .fr{font-weight:600;min-width:0}
+.lex-row .fr small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:1px}
+.lex-row .jrw{font-family:var(--f-display);font-weight:600;font-size:15px;overflow-wrap:anywhere;min-width:0}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:0;background:var(--surface2);display:grid;place-items:center;color:var(--muted);flex:none}
+.icon-btn svg{width:18px;height:18px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+
+/* Grammar */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td.jr{font-weight:600}
+.g-card p{margin:0 0 10px;font-size:15px}
+.g-card p:last-child{margin-bottom:0}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+select,.inp{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;font-size:16px;min-width:0}
+.conv-out{margin-top:12px;font-family:var(--f-display);font-size:26px;font-weight:700;overflow-wrap:anywhere}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.parts span{background:var(--surface2);border-radius:8px;padding:4px 8px;font-size:13px}
+.parts span b{font-family:var(--f-display);font-weight:600}
+.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.digits div{border-radius:10px;background:var(--surface2);padding:8px 4px;text-align:center}
+.digits div b{display:block;font-family:var(--f-display);font-size:15px}
+.digits div span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.digits .t{background:color-mix(in srgb,var(--owa) 14%,var(--surface))}
+
+/* Session overlay */
+#session{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#session .inner{width:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;height:100%}
+.s-top{display:flex;align-items:center;gap:12px;padding-block:10px}
+.s-prog{flex:1;height:10px;border-radius:10px;background:var(--surface2);overflow:hidden}
+.s-prog i{display:block;height:100%;background:var(--good);border-radius:10px;transition:width .3s ease}
+.s-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.s-count.timer{font-family:var(--f-display);font-size:16px;color:var(--ink)}
+.s-stage{flex:1;overflow-y:auto;padding-block:14px 18px;display:flex;flex-direction:column;gap:18px}
+.s-foot{padding-block:10px 14px}
+.tag{--c:var(--accent);display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--surface));border-radius:999px;padding:5px 11px}
+.ask{font-size:15px;color:var(--muted);font-weight:600}
+.prompt{font-size:clamp(26px,7.5vw,36px);font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+.prompt.jr{font-weight:700}
+.prompt.num{font-family:var(--f-display);font-size:clamp(44px,14vw,64px);font-variant-numeric:tabular-nums}
+.prompt-row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:15px 16px;font-size:17px;font-weight:600;display:flex;gap:12px;align-items:center}
+.opt.jr{font-family:var(--f-display);font-weight:600;font-size:16px}
+.opt kbd{font-family:var(--f-body);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;flex:none}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.answer-inp{width:100%;font-family:var(--f-display);font-size:22px;font-weight:600;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:15px 16px}
+.answer-inp:focus{border-color:var(--accent);outline:none}
+.answer-inp.ok{border-color:var(--good);background:var(--good-soft)}
+.answer-inp.no{border-color:var(--bad);background:var(--bad-soft)}
+.row2{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.flash{border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;min-height:200px}
+.flash .sep{height:1px;background:var(--line)}
+.flash .back{display:flex;flex-direction:column;gap:6px}
+.big-jr{font-family:var(--f-display);font-size:clamp(28px,8vw,38px);font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.note{font-size:14.5px;color:var(--muted)}
+.note b{color:var(--ink);font-weight:700}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grades button{border:0;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:14px;background:var(--surface2)}
+.grades button span{font-size:11.5px;font-weight:500;color:var(--muted)}
+.grades .g0{background:var(--bad-soft);color:var(--bad)}
+.grades .g3{background:var(--good-soft);color:var(--good)}
+.learn{--c:var(--huwa);border-radius:24px;padding:22px;background:color-mix(in srgb,var(--c) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));display:flex;flex-direction:column;gap:10px}
+.learn .badge{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.learn .fr{font-size:20px;font-weight:600}
+.fb{border-radius:20px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;animation:up .22s ease}
+.fb.ok{background:var(--good-soft)} .fb.bad{background:var(--bad-soft)} .fb.near{background:color-mix(in srgb,var(--warn) 16%,var(--surface))}
+.fb-t{font-family:var(--f-display);font-weight:700;font-size:19px}
+.fb.ok .fb-t{color:var(--good)} .fb.bad .fb-t{color:var(--bad)} .fb.near .fb-t{color:var(--warn)}
+.fb .btn{margin-top:8px}
+@keyframes up{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}
+.slots{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tile{font-family:var(--f-display);font-weight:600;font-size:15.5px;background:var(--surface);border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:8px 12px}
+.tile.used{visibility:hidden}
+.end{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:24px}
+.end .big{font-family:var(--f-display);font-size:56px;font-weight:800;line-height:1}
+.end h2{font-family:var(--f-display);font-size:26px}
+.end .stats{width:100%;text-align:left}
+.flash-ok{animation:pop .3s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper b{font-family:var(--f-display);min-width:28px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div id="app">
+  <header class="top gut">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">Jr</div>
+      <div>
+        <div class="logo-name">Jrjr</div>
+        <div class="wa" aria-hidden="true"><i style="background:var(--riwa)"></i><i style="background:var(--owa)"></i><i style="background:var(--tewa)"></i><i style="background:var(--gewa)"></i><i style="background:var(--huwa)"></i><i style="background:var(--mawa)"></i></div>
+      </div>
+    </div>
+    <div class="sync" id="sync"><b></b><span>Sauvegardé sur cet appareil</span></div>
+  </header>
+  <main id="view" class="gut"></main>
+  <nav class="tabs gut" aria-label="Sections">
+    <button data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Aujourd'hui</button>
+    <button data-tab="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Exercices</button>
+    <button data-tab="lex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 0 6.5 24"/><path d="M9 7h7M9 11h5"/></svg>Lexique</button>
+    <button data-tab="gram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>Grammaire</button>
+  </nav>
+</div>
+
+<div id="session" hidden>
+  <div class="inner">
+    <div class="s-top gut">
+      <button class="icon-btn" id="sClose" aria-label="Quitter la session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="s-prog"><i id="sBar" style="width:0%"></i></div>
+      <div class="s-count" id="sCount"></div>
+    </div>
+    <div class="s-stage gut" id="sStage"></div>
+    <div class="s-foot gut" id="sFoot"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============ helpers ============ */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const DAY = 86400000;
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => dkey(new Date());
+const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const normAcc = s => String(s).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({length: n + 1}, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const canSpeak = (() => { try { return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function'; } catch (e) { return false; } })();
+function speak(t) { if (!canSpeak) return; try { const u = new SpeechSynthesisUtterance(t.replace(/^-/, '')); u.lang = 'fr-FR'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+const spkBtn = t => canSpeak ? `<button class="icon-btn" data-speak="${esc(t)}" aria-label="Écouter">${SPK}</button>` : '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-speak]'); if (b) { e.stopPropagation(); speak(b.dataset.speak); } });
+
+/* ============ language data (from the Jrjr sheet) ============ */
+const CATS = [
+  {id:'base', name:'Essentiels', c:'huwa'}, {id:'pron', name:'Pronoms', c:'mawa'}, {id:'verbe', name:'Verbes', c:'riwa'},
+  {id:'gram', name:'Règles', c:'mawa'}, {id:'quest', name:'Questions', c:'owa'}, {id:'temps', name:'Temps', c:'tewa'},
+  {id:'liai', name:'Mots de liaison', c:'gewa'}, {id:'fam', name:'Famille', c:'riwa'}, {id:'coul', name:'Couleurs', c:'owa'},
+  {id:'adj', name:'Adjectifs', c:'huwa'}, {id:'anim', name:'Animaux', c:'gewa'}, {id:'corps', name:'Corps & sens', c:'riwa'},
+  {id:'art', name:'Art & maison', c:'mawa'}, {id:'ville', name:'Ville & rêves', c:'huwa'}, {id:'food', name:'Fruits & cuisine', c:'tewa'},
+  {id:'outil', name:'Outils', c:'owa'}, {id:'nat', name:'Nature', c:'gewa'}
+];
+const RAW = {
+  base: [['Bonjour / Salut','Acala'],['Au revoir','Watara'],["S'il te plaît",'Quelado'],['Merci','Queprio','que (tu) + prio (bien)'],['Pardon / Désolé','Quomiro','quo (je) + miro (mal)'],['Comment ça va ?','Que somina prio ar','que (tu) + som·ina (être, présent) + prio (bien) + ar (question)'],['Oui / Si','Hip'],['Non','Bla','sert aussi pour la négation'],['Peut-être','Hipa','hip (oui) + a'],['Bien','Prio'],['Mal','Miro'],['Bravo','Priorio','prio (bien) + rio'],['Vite','Cat','même mot que « se dépêcher »'],['Beaucoup / Très','Axi'],['Gentil','Lado'],['Seul','Toulou'],['Ici','Lu'],['Eau','Ulo']],
+  pron: [['Je','Quo','possessif : mien'],['Tu','Que','possessif : tien'],['Il / Elle','Qua','possessif : leur'],['Nous','Roquo','ro + quo (je) · possessif : notre'],['Vous','Roque','ro + que (tu) · possessif : votre'],['Ils / Elles','Roqua','ro + qua (il) · possessif : leurs']],
+  verbe: [['Dormir','mip'],['Manger','vor'],['Aimer','mar'],['Être','som'],['Avoir','tong'],['Aller','tir'],['Parler','mel'],['Venir','ez'],['Se dépêcher','cat'],['Faire','fa'],['Voir','val'],['Vouloir','nir'],['Pouvoir','pak'],['Savoir','exa'],['Donner','dal'],['Prendre','sul']],
+  gram: [['Terminaison du présent','-ina','Quo mipina = je dors'],['Terminaison du passé','-arté','Qua vorarté = il a mangé'],['Terminaison du futur','-ur','Que tirur = tu iras'],['Terminaison du passé lointain','-artété','Quo vorartété = j\'avais mangé il y a longtemps'],['Terminaison du futur lointain','-urur','Roquo melurur = nous parlerons (bien plus tard)'],['Marque de la question','ar','à la fin de la phrase : Que somina prio ar ?'],['Négation (ne… pas)','bla','avant le verbe : Quo bla vorina'],["Je t'aime",'Quo marina que','pronom complément après le verbe : je aimer toi'],['Il me voit','Qua valina quo','pronom complément après le verbe : il voit moi'],['Pluriel du nom','-fis','fin du nom : Teutoulou + fis = Teutouloufis (des chats)'],['Article (un, le, des)','Yo','facultatif : on peut aussi ne rien mettre']],
+  quest: [['Qui ?','Arqua','ar + qua (il/elle)'],['Quoi ?','Aro','ar + o'],['Où ?','Arlu','ar + lu (ici)'],['Quand ?','Argelu','ar + gelu (jour)'],['Pourquoi ?','Arzo','ar + zo (parce que)'],['Comment ?','Arfa','ar + fa (faire)']],
+  temps: [["Aujourd'hui",'Ina','comme la terminaison du présent'],['Passé','Arté','comme la terminaison du passé'],['Futur','Ur','comme la terminaison du futur'],['Jour','Gelu'],['Matin','Geluarte','gelu (jour) + arte (passé)'],['Midi','Geluina','gelu (jour) + ina (présent)'],['Soir','Geluur','gelu (jour) + ur (futur)']],
+  liai: [['Et','Oub'],['Mais','Magi'],['Avec','Oubi','oub (et) + i'],['Dans','Pel'],['Pour','Nu'],['Parce que','Zo'],['En','En'],['De','Die']],
+  fam: [['Famille','Equa'],['Maman','Equapiro','equa (famille) + piro'],['Papa','Equapiri','equa (famille) + piri'],['Sœur','Equapirotuto','equapiro (maman) + tuto (moins)'],['Frère','Equapirituto','equapiri (papa) + tuto (moins)'],['Grand-père','Equapiripoti','equapiri (papa) + poti (plus)'],['Grand-mère','Equapiropoti','equapiro (maman) + poti (plus)'],['Plus','Poti'],['Moins','Tuto']],
+  coul: [['Rouge','Riwa','toutes les couleurs finissent par -wa'],['Orange (couleur)','Owa','-wa = couleur'],['Jaune','Tewa','-wa = couleur'],['Vert','Gewa','-wa = couleur'],['Bleu','Huwa','-wa = couleur'],['Violet','Mawa','-wa = couleur'],['Clair / Blanc','Cis','Cis (clair) ↔ Cas (foncé)'],['Foncé / Noir','Cas','Cas (foncé) ↔ Cis (clair)']],
+  adj: [['Grand','Magrio','Magrio (grand) ↔ Magro (petit)'],['Petit','Magro','Magro (petit) ↔ Magrio (grand)'],['Gros','Migrio','Migrio (gros) ↔ Migro (maigre)'],['Maigre','Migro','Migro (maigre) ↔ Migrio (gros)'],['Nouveau / Jeune','Nota','Nota (nouveau) ↔ Veta (vieux)'],['Vieux','Veta','Veta (vieux) ↔ Nota (nouveau)']],
+  anim: [['Animal','Teu'],['Humain','Teumiro','teu (animal) + miro (mal)'],['Chat','Teutoulou','teu (animal) + toulou (seul)'],['Chien','Teulado','teu (animal) + lado (gentil)'],['Dinosaure','Teuarté','teu (animal) + arté (passé)'],['Lapin','Teufigui','teu (animal) + figui (oreille)'],['Souris','Teumacna','teu (animal) + macna (fromage)'],['Vache','Teuferb','teu (animal) + ferb (herbe)'],['Oiseau','Feu'],['Poule / Poulet','Feuvigda','feu (oiseau) + vigda']],
+  corps: [['Oreille','Figui'],['Bouche','Miof'],['Yeux','Valqui','val (voir) + qui'],['Nez','Bigi'],['Main','Miqui'],['Toucher','Tole'],['Odorat','Bigitole','bigi (nez) + tole (toucher)'],['Goût','Mioftole','miof (bouche) + tole (toucher)'],['Ouïe','Figutole','figu(i) (oreille) + tole (toucher)'],['Vue','Valquitole','valqui (yeux) + tole (toucher)']],
+  art: [['Art','Couli'],['Film','Couligama','couli (art) + gama (télé)'],['Télévision','Gama'],['Dessin','Maya'],['Dessin animé','Couligamamaya','couligama (film) + maya (dessin)'],['Peinture','Coulimaya','couli (art) + maya (dessin)'],['Maison','Mama'],["Musée (d'art)",'Mamacouli','mama (maison) + couli (art)']],
+  ville: [['Ville','Mina'],['Village','Tutomina','tuto (moins) + mina (ville)'],['Étudier / Apprendre','Exi'],['École','Mamaexi','mama (maison) + exi (apprendre)'],['Amitié','Titi'],['Rêve / Rêver','Melemaya'],['Cauchemar','Miromelemaya','miro (mal) + melemaya (rêve)']],
+  food: [['Fruit','Eliag'],['Pomme','Eliagriwa','eliag (fruit) + riwa (rouge)'],['Orange (fruit)','Eliagowa','eliag (fruit) + owa (orange)'],['Banane','Eliagtewa','eliag (fruit) + tewa (jaune)'],['Légume','Frag'],['Tomate','Fragriwa','frag (légume) + riwa (rouge)'],['Carotte','Fragowa','frag (légume) + owa (orange)'],['Haricots','Olio'],['Fromage','Macna'],['Pâte','Piet'],['Pain','Pietcil','piet (pâte) + cil (cuit)'],['Sucre','Garta'],['Pain sucré','Pietcilgarta','pietcil (pain) + garta (sucre)'],['Cru','Cal','Cal (cru) ↔ Cil (cuit)'],['Cuit','Cil','Cil (cuit) ↔ Cal (cru)']],
+  outil: [['Outil','Mart'],['Couper','Muni'],['Couteau','Munmart','mun(i) (couper) + mart (outil)'],['Cuillère','Cuimart','cui + mart (outil)'],['Fourchette','Elasmart','elas + mart (outil)']],
+  nat: [['Terre / Sol','Kija'],['Herbe','Ferb'],['Planète','Nank'],['Planète Terre','Nankija','nank (planète) + kija (terre)']]
+};
+const slug = s => norm(s).replace(/ /g, '_');
+const CARDS = []; const BYID = {};
+CATS.forEach(cat => RAW[cat.id].forEach(([fr, jr, note]) => { const c = {id: cat.id + ':' + slug(fr), fr, jr, note: note || '', cat: cat.id}; CARDS.push(c); BYID[c.id] = c; }));
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+
+const PRON = [{jr:'Quo', fr:'je'}, {jr:'Que', fr:'tu'}, {jr:'Qua', fr:'il'}, {jr:'Roquo', fr:'nous'}, {jr:'Roque', fr:'vous'}, {jr:'Roqua', fr:'ils'}];
+const TENSES = [{id:'pr', name:'Présent', end:'ina'}, {id:'pa', name:'Passé', end:'arté'}, {id:'fu', name:'Futur', end:'ur'}, {id:'pl', name:'Passé lointain', end:'artété'}, {id:'fl', name:'Futur lointain', end:'urur'}];
+const TBY = Object.fromEntries(TENSES.map(t => [t.id, t]));
+const VERBS = [
+  {fr:'dormir', r:'mip', pr:'dors dors dort dormons dormez dorment', fu:'dormir', pp:'dormi'},
+  {fr:'manger', r:'vor', pr:'mange manges mange mangeons mangez mangent', fu:'manger', pp:'mangé'},
+  {fr:'aimer', r:'mar', pr:'aime aimes aime aimons aimez aiment', fu:'aimer', pp:'aimé'},
+  {fr:'être', r:'som', pr:'suis es est sommes êtes sont', fu:'ser', pp:'été'},
+  {fr:'avoir', r:'tong', pr:'ai as a avons avez ont', fu:'aur', pp:'eu'},
+  {fr:'aller', r:'tir', pr:'vais vas va allons allez vont', fu:'ir', pp:'allé', etre:1},
+  {fr:'parler', r:'mel', pr:'parle parles parle parlons parlez parlent', fu:'parler', pp:'parlé'},
+  {fr:'venir', r:'ez', pr:'viens viens vient venons venez viennent', fu:'viendr', pp:'venu', etre:1},
+  {fr:'se dépêcher', r:'cat', pr:'dépêche dépêches dépêche dépêchons dépêchez dépêchent', fu:'dépêcher', pp:'dépêché', etre:1, refl:1},
+  {fr:'faire', r:'fa', pr:'fais fais fait faisons faites font', fu:'fer', pp:'fait'},
+  {fr:'voir', r:'val', pr:'vois vois voit voyons voyez voient', fu:'verr', pp:'vu'},
+  {fr:'vouloir', r:'nir', pr:'veux veux veut voulons voulez veulent', fu:'voudr', pp:'voulu'},
+  {fr:'pouvoir', r:'pak', pr:'peux peux peut pouvons pouvez peuvent', fu:'pourr', pp:'pu'},
+  {fr:'savoir', r:'exa', pr:'sais sais sait savons savez savent', fu:'saur', pp:'su'},
+  {fr:'donner', r:'dal', pr:'donne donnes donne donnons donnez donnent', fu:'donner', pp:'donné'},
+  {fr:'prendre', r:'sul', pr:'prends prends prend prenons prenez prennent', fu:'prendr', pp:'pris'}
+];
+const FR_P = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+const AV = {pa: ['ai','as','a','avons','avez','ont'], pl: ['avais','avais','avait','avions','aviez','avaient']};
+const ET = {pa: ['suis','es','est','sommes','êtes','sont'], pl: ['étais','étais','était','étions','étiez','étaient']};
+const FUT = ['ai','as','a','ons','ez','ont'];
+const REFL = ['me','te','se','nous','vous','se'];
+const isVow = w => /^[aeiouyéèêàâîïôûœh]/i.test(w);
+function frConj(v, p, t) {
+  let w;
+  if (t === 'pr') w = [v.pr.split(' ')[p]];
+  else if (t === 'fu' || t === 'fl') w = [v.fu + FUT[p]];
+  else w = [(v.etre ? ET : AV)[t][p], v.pp + (v.etre && p >= 3 ? 's' : '')];
+  if (v.refl) w.unshift(REFL[p]);
+  let s = FR_P[p] + ' ' + w.join(' ');
+  s = s.replace(/\b(je|me|te|se) (?=[aeiouyéèêàâîïôûœh])/gi, m => m[0] + "'");
+  if (t === 'pl') s += ' (il y a longtemps)';
+  if (t === 'fl') s += ' (bien plus tard)';
+  return s;
+}
+const jrConj = (v, p, t) => PRON[p].jr + ' ' + v.r + TBY[t].end;
+
+/* Numbers */
+const DIG = ['blo','ko','ka','ki','ku','ke','to','ta','ti','tu'];
+function numParts(n) {
+  if (n === 0) return [['blo', 0]];
+  const m = Math.floor(n / 1000), c = Math.floor(n / 100) % 10, d = Math.floor(n / 10) % 10, u = n % 10, out = [];
+  if (m) out.push([(m > 1 ? DIG[m] : '') + 'mag', m * 1000]);
+  if (c) out.push([(c > 1 ? DIG[c] : '') + 'cen', c * 100]);
+  if (d) out.push([(d > 1 ? DIG[d] : '') + 'do', d * 10]);
+  if (u) out.push([DIG[u], u]);
+  return out;
+}
+const numJr = n => cap(numParts(n).map(p => p[0]).join(''));
+let NUMMAP = null;
+function parseJr(s) { if (!NUMMAP) { NUMMAP = {}; for (let i = 0; i < 10000; i++) NUMMAP[numJr(i).toLowerCase()] = i; } const k = norm(s).replace(/ /g, ''); return k in NUMMAP ? NUMMAP[k] : null; }
+const partsHtml = n => numParts(n).map(([w, v]) => `<span><b>${esc(w)}</b> ${v.toLocaleString('fr-FR')}</span>`).join('');
+
+/* Sentences */
+const SENT = [
+  ['Acala ! Que somina prio ar ?', 'Salut ! Tu vas bien ?'],
+  ['Arlu que tirina ar ?', 'Où vas-tu ?'],
+  ['Quo valina teutoulou', 'Je vois un chat'],
+  ['Quo exarté', 'Je savais'],
+  ['Quo pakina mipur', 'Je pourrai dormir'],
+  ['Queprio, watara !', 'Merci, au revoir !'],
+  ['Quo nirina tirina', 'Je veux y aller (maintenant)'],
+  ['Quo nirina tirur', 'Je veux y aller (plus tard)'],
+  ['Quo nirarté tirur', 'Je voulais y aller (après)'],
+  ['Quo bla nirina tirur', 'Je ne veux pas y aller'],
+  ['Quo bla vorina', 'Je ne mange pas'],
+  ['Roquo melurur', 'Nous parlerons (bien plus tard)'],
+  ['Qua vorarté eliagriwa', 'Il a mangé une pomme'],
+  ['Roqua valina teulado', 'Ils voient un chien'],
+  ['Que marina macna ar ?', 'Tu aimes le fromage ?'],
+  ['Quo tirina pel mina', 'Je vais dans la ville'],
+  ['Quo vorina magi que mipina', 'Je mange mais tu dors'],
+  ['Arqua mipina ar ?', 'Qui dort ?'],
+  ['Arzo que melina ar ?', 'Pourquoi parles-tu ?'],
+  ['Argelu roque tirur ar ?', 'Quand irez-vous ?'],
+  ['Quo bla vorina zo quo vorarté', "Je ne mange pas parce que j'ai mangé"],
+  ['Roquo vorina oubi equapiro', 'Nous mangeons avec maman'],
+  ['Que pakina valina couligama ar ?', 'Tu peux voir le film ?'],
+  ['Acala equapiri !', 'Salut papa !'],
+  ['Qua bla somina toulou', "Il n'est pas seul"],
+  ['Quo marina pietcilgarta', "J'aime le pain sucré"],
+  ['Roqua valarté teuarté pel mamacouli', 'Ils ont vu un dinosaure dans le musée'],
+  ['Qua dalina ulo nu teulado', "Il donne de l'eau pour le chien"],
+  ['Quo tongina equapirotuto oub equapirituto', "J'ai une sœur et un frère"],
+  ['Cat !', 'Dépêche-toi !'],
+  ['Quo marina que', "Je t'aime"],
+  ['Qua valina quo', 'Il me voit'],
+  ['Roquo bla marina roqua', 'Nous ne les aimons pas'],
+  ['Que dalarté ulo quo', "Tu m'as donné de l'eau"],
+  ['Teutoulou cas vorina', 'Le chat noir mange'],
+  ['Teulado magrio mipina', 'Le grand chien dort'],
+  ['Teutouloufis vorina', 'Les chats mangent'],
+  ['Equapiro vorina eliagriwa', 'Maman mange une pomme'],
+  ['Teulado cas valina teutouloufis', 'Le chien noir voit les chats'],
+  ['Vor que !', 'Mange !'],
+  ['Tir roque !', 'Allez-y !']
+].map(([jr, fr]) => ({jr, fr}));
+const tokens = s => s.replace(/[!?,.]/g, '').trim().split(/\s+/);
+
+/* ============ state & persistence ============ */
+const KEY = 'jrjr-progress-v1';
+const blank = () => ({v: 1, cards: {}, days: {}, best: {chrono: 0}, set: {newPerDay: 8, tenses: ['pr','pa','fu'], numLvl: 2}, updated: 0});
+function load() { try { const r = JSON.parse(localStorage.getItem(KEY) || 'null'); if (r && r.v === 1) return Object.assign(blank(), r, {set: Object.assign(blank().set, r.set || {})}); } catch (e) {} return blank(); }
+let S = load();
+let remote = null, pushT = null, pushing = false, pushAgain = false;
+function setSync(m) { const el = $('#sync'); el.className = 'sync ' + m; $('span', el).textContent = m === 'cloud' ? 'Sauvegardé sur ton compte' : m === 'err' ? 'Sauvegarde en ligne indisponible' : 'Sauvegardé sur cet appareil'; }
+function save() { S.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (remote) { clearTimeout(pushT); pushT = setTimeout(pushRemote, 2500); } }
+async function pushRemote() {
+  if (!remote) return; if (pushing) { pushAgain = true; return; }
+  pushing = true;
+  try { await remote.set({json: JSON.stringify(S), updated: S.updated}); setSync('cloud'); } catch (e) { setSync('err'); }
+  pushing = false; if (pushAgain) { pushAgain = false; pushRemote(); }
+}
+async function initRemote(tries = 0) {
+  if (!window.claude || typeof window.claude.use !== 'function') { if (tries < 3) setTimeout(() => initRemote(tries + 1), 1200); return; }
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const doc = db.doc('data/users/' + id + '/progress');
+    const snap = await doc.get();
+    remote = doc;
+    if (snap.exists) {
+      const data = snap.data() || {}; let r = null; try { r = JSON.parse(data.json); } catch (e) {}
+      if (r && r.v === 1 && (r.updated || 0) > (S.updated || 0)) {
+        S = Object.assign(blank(), r, {set: Object.assign(blank().set, r.set || {})});
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+        if ($('#session').hidden) render();
+      } else if ((S.updated || 0) > ((r && r.updated) || 0)) pushRemote();
+    } else if (S.updated) pushRemote();
+    setSync('cloud');
+  } catch (e) { setSync('err'); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && pushT) { clearTimeout(pushT); pushT = null; pushRemote(); } });
+
+function dayRec() { const k = today(); return S.days[k] || (S.days[k] = {a: 0, c: 0, n: 0}); }
+function logAnswer(ok) { const d = dayRec(); d.a++; if (ok) d.c++; }
+
+/* ============ spaced repetition (SM-2 style) ============ */
+const newState = () => ({i: 0, e: 2.5, d: Date.now(), r: 0, l: 0});
+function nextInterval(s, q) {
+  if (q === 0) return 0;
+  if (q === 1) return s.r === 0 ? .5 : Math.max(1, s.i * 1.2);
+  if (q === 2) return s.r === 0 ? 1 : s.r === 1 ? 3 : Math.round(s.i * s.e);
+  return s.r === 0 ? 3 : s.r === 1 ? 6 : Math.round(s.i * s.e * 1.3);
+}
+function fmtInt(d) { if (d === 0) return '10 min'; if (d < 1) return Math.round(d * 24) + ' h'; if (d < 30) return Math.round(d) + ' j'; if (d < 365) return Math.round(d / 30) + ' mois'; return '1 an'; }
+function introduce(c) { let fresh = false; for (const dir of ['>', '<']) { if (!S.cards[c.id + dir]) { S.cards[c.id + dir] = newState(); fresh = true; } } if (fresh) dayRec().n++; }
+function grade(key, q, practice) {
+  const s = S.cards[key] || (S.cards[key] = newState());
+  const due = s.d <= endOfToday();
+  if (practice && !due && q > 0) return;
+  if (q === 0) { s.r = 0; s.l++; s.e = Math.max(1.3, s.e - .2); s.i = 0; s.d = Date.now() + 10 * 60000; return; }
+  const iv = Math.min(365, nextInterval(s, q));
+  if (q === 1) s.e = Math.max(1.3, s.e - .15);
+  if (q === 3) s.e = Math.min(3.2, s.e + .15);
+  s.i = iv; s.r++; s.d = Date.now() + iv * DAY;
+}
+function cardLevel(c) { const a = S.cards[c.id + '>'], b = S.cards[c.id + '<']; if (!a && !b) return 0; const m = Math.min(a ? a.i : 0, b ? b.i : 0); return m >= 21 ? 2 : 1; }
+function cardScore(c) { const a = S.cards[c.id + '>'], b = S.cards[c.id + '<']; if (!a && !b) return 0; return Math.min(1, .15 + Math.min(a ? a.i : 0, b ? b.i : 0) / 21 * .85); }
+const dueKeys = () => Object.keys(S.cards).filter(k => BYID[k.slice(0, -1)] && S.cards[k].d <= endOfToday()).sort((a, b) => S.cards[a].d - S.cards[b].d);
+const unseen = () => CARDS.filter(c => !S.cards[c.id + '>'] && !S.cards[c.id + '<']);
+const newLeft = () => Math.max(0, Math.min(S.set.newPerDay - (S.days[today()]?.n || 0), unseen().length));
+function streak() { let n = 0; const d = new Date(); if (!(S.days[dkey(d)]?.a)) d.setDate(d.getDate() - 1); while (S.days[dkey(d)]?.a) { n++; d.setDate(d.getDate() - 1); } return n; }
+
+/* ============ task factories ============ */
+const catTag = c => ({label: 'Vocabulaire · ' + CAT[c.cat].name, c: CAT[c.cat].c});
+const qText = (c, dir) => dir === '>' ? c.fr : c.jr;
+const aText = (c, dir) => dir === '>' ? c.jr : c.fr;
+function distractors(c, dir, n = 3) {
+  const ans = norm(aText(c, dir)); const seen = new Set([ans]); const out = [];
+  const pool = [...shuffle(CARDS.filter(x => x.cat === c.cat && x !== c)), ...shuffle(CARDS.filter(x => x.cat !== c.cat))];
+  for (const x of pool) { const t = aText(x, dir); const k = norm(t); if (!seen.has(k) && norm(x.jr) !== norm(c.jr)) { seen.add(k); out.push(t); } if (out.length >= n) break; }
+  return out;
+}
+function vocabOnResult(key, practice) { return q => grade(key, q, practice); }
+function learnTask(c) { return {kind: 'learn', card: c}; }
+function vocabQcm(c, dir, practice) {
+  return {kind: 'qcm', tag: catTag(c), ask: dir === '>' ? 'Comment dit-on en Jrjr ?' : 'Que veut dire…', q: qText(c, dir), qJr: dir === '<',
+    opts: shuffle([aText(c, dir), ...distractors(c, dir)]), answer: aText(c, dir), optJr: dir === '>', note: c.note, speak: c.jr,
+    key: c.id + dir, onResult: vocabOnResult(c.id + dir, practice)};
+}
+function vocabType(c, practice) {
+  return {kind: 'type', tag: catTag(c), ask: 'Écris en Jrjr', q: c.fr, answer: c.jr, note: c.note, speak: c.jr, key: c.id + '>', onResult: vocabOnResult(c.id + '>', practice)};
+}
+function vocabFlash(c, dir, practice) {
+  return {kind: 'flash', tag: catTag(c), ask: dir === '>' ? 'Retrouve le mot Jrjr' : 'Retrouve le sens', q: qText(c, dir), qJr: dir === '<', answer: aText(c, dir), aJr: dir === '>', note: c.note, speak: c.jr, key: c.id + dir, onResult: vocabOnResult(c.id + dir, practice)};
+}
+function reviewTask(key, practice) {
+  const c = BYID[key.slice(0, -1)], dir = key.slice(-1), s = S.cards[key] || newState();
+  if (dir === '<') return s.r >= 3 && Math.random() < .5 ? vocabFlash(c, dir, practice) : vocabQcm(c, dir, practice);
+  if (s.r <= 1) return vocabQcm(c, dir, practice);
+  return s.r >= 4 && Math.random() < .35 ? vocabFlash(c, dir, practice) : vocabType(c, practice);
+}
+function conjTask(tenses) {
+  const v = pick(VERBS), p = rint(0, 5), t = pick(tenses), T = TBY[t];
+  const tag = {label: 'Conjugaison · ' + T.name, c: 'riwa'};
+  const note = `<b>${PRON[p].jr}</b> (${PRON[p].fr}) + <b>${v.r}</b> (${v.fr}) + <b>-${T.end}</b> (${T.name.toLowerCase()})`;
+  if (Math.random() < .55) return {kind: 'type', tag, ask: 'Écris en Jrjr', q: cap(frConj(v, p, t)), answer: jrConj(v, p, t), noteHtml: note, speak: jrConj(v, p, t)};
+  const right = cap(frConj(v, p, t)); const set = new Set([right]); const opts = [right];
+  const variants = shuffle([
+    () => cap(frConj(v, (p + rint(1, 5)) % 6, t)),
+    () => cap(frConj(v, p, pick(TENSES.filter(x => x.id !== t)).id)),
+    () => cap(frConj(pick(VERBS.filter(x => x !== v)), p, t)),
+    () => cap(frConj(v, (p + 3) % 6, t)),
+    () => cap(frConj(v, p, pick(TENSES.filter(x => x.id !== t)).id))
+  ]);
+  for (let i = 0; opts.length < 4 && i < 30; i++) { const o = variants[i % variants.length](); if (!set.has(o)) { set.add(o); opts.push(o); } }
+  return {kind: 'qcm', tag, ask: 'Que veut dire…', q: jrConj(v, p, t), qJr: true, opts: shuffle(opts), answer: right, noteHtml: note, speak: jrConj(v, p, t)};
+}
+const NUM_LVLS = [[0, 9, '0 – 9'], [10, 99, '10 – 99'], [100, 999, '100 – 999'], [1000, 9999, '1 000 – 9 999']];
+function numTask(lvl) {
+  const L = NUM_LVLS[rint(0, lvl)]; let n = rint(L[0], L[1]);
+  if (lvl >= 1 && Math.random() < .25) n = pick([11, 12, 15, 20, 21, 50, 99, 100, 101, 110, 1000, 2026].filter(x => x <= NUM_LVLS[lvl][1]));
+  const tag = {label: 'Nombres', c: 'owa'}; const w = numJr(n);
+  if (Math.random() < .5) return {kind: 'type', tag, ask: 'Écris ce nombre en Jrjr', q: n.toLocaleString('fr-FR'), qNum: true, answer: w, noteHtml: `<div class="parts">${partsHtml(n)}</div>`, speak: w};
+  return {kind: 'type', tag, ask: 'Quel est ce nombre ?', q: w, qJr: true, answer: String(n), numeric: true, noteHtml: `<div class="parts">${partsHtml(n)}</div>`, speak: w};
+}
+function sentTask() {
+  const s = pick(SENT); const tag = {label: 'Phrases', c: 'gewa'};
+  if (Math.random() < .65) {
+    const tk = tokens(s.jr); const have = new Set(tk.map(norm));
+    const pool = shuffle(SENT.filter(x => x !== s).flatMap(x => tokens(x.jr))).filter(t => !have.has(norm(t)));
+    const extra = [...new Set(pool.map(t => t.toLowerCase()))].slice(0, tk.length > 3 ? 3 : 2);
+    return {kind: 'build', tag, ask: 'Traduis en Jrjr', q: s.fr, answerTokens: tk, answer: s.jr, bank: shuffle([...tk, ...extra]), speak: s.jr};
+  }
+  const opts = [s.fr, ...shuffle(SENT.filter(x => x !== s)).slice(0, 3).map(x => x.fr)];
+  return {kind: 'qcm', tag, ask: 'Que veut dire cette phrase ?', q: s.jr, qJr: true, opts: shuffle(opts), answer: s.fr, speak: s.jr};
+}
+
+/* ============ session builders ============ */
+function buildDaily() {
+  const rev = shuffle(dueKeys().slice(0, 40)).map(k => reviewTask(k, false));
+  const fresh = unseen().slice(0, newLeft());
+  const out = [];
+  for (let i = 0; i < fresh.length; i += 2) {
+    const g = fresh.slice(i, i + 2);
+    g.forEach(c => out.push(learnTask(c)));
+    g.forEach(c => out.push(vocabQcm(c, '<', false)));
+    for (let k = 0; k < 2 && rev.length; k++) out.push(rev.shift());
+    g.forEach(c => out.push(vocabQcm(c, '>', false)));
+    if (rev.length) out.push(rev.shift());
+  }
+  out.push(...rev);
+  if (!out.length) return out;
+  const bonus = [numTask(Math.min(S.set.numLvl, 2))];
+  const started = cat => CARDS.some(c => c.cat === cat && S.cards[c.id + '>'] && S.cards[c.id + '>'].r > 0);
+  if (started('pron') && started('verbe')) bonus.push(conjTask(S.set.tenses), conjTask(S.set.tenses));
+  if (started('base') && started('pron')) bonus.push(sentTask());
+  bonus.forEach(b => out.splice(rint(Math.min(3, out.length), out.length), 0, b));
+  return out;
+}
+function buildTheme(catId) {
+  const cards = CARDS.filter(c => c.cat === catId);
+  const notSeen = cards.filter(c => !S.cards[c.id + '>']);
+  const seen = cards.filter(c => S.cards[c.id + '>']).sort((a, b) => cardScore(a) - cardScore(b));
+  const out = [];
+  notSeen.slice(0, 4).forEach(c => out.push(learnTask(c)));
+  notSeen.slice(0, 4).forEach(c => out.push(vocabQcm(c, '<', true)));
+  const pool = shuffle([...seen.slice(0, 8), ...notSeen.slice(0, 4)]);
+  pool.forEach(c => { const s = S.cards[c.id + '>']; out.push(s && s.r >= 2 ? vocabType(c, true) : vocabQcm(c, Math.random() < .5 ? '>' : '<', true)); });
+  if (out.length < 12) shuffle(cards).slice(0, 12 - out.length).forEach(c => out.push(vocabQcm(c, Math.random() < .5 ? '>' : '<', true)));
+  return out.slice(0, 18);
+}
+
+/* ============ session runner ============ */
+let SES = null;
+const PRAISE = ['Prio !', 'Priorio !', 'Prio, axi prio !', 'Hip !'];
+function openSession(tasks, opts = {}) {
+  if (!tasks.length) return;
+  SES = {tasks, idx: 0, ok: 0, n: 0, fresh: 0, opts, requeued: new Set(), locked: false};
+  $('#session').hidden = false; $('#app').setAttribute('aria-hidden', 'true');
+  if (opts.chrono) { SES.end = Date.now() + 60000; SES.timer = setInterval(tickChrono, 250); }
+  showTask();
+}
+function closeSession() {
+  if (!SES) return; clearInterval(SES.timer); SES = null;
+  $('#session').hidden = true; $('#app').removeAttribute('aria-hidden'); render();
+}
+$('#sClose').onclick = () => { if (SES && SES.idx > 0 && !SES.done) finish(); else closeSession(); };
+function tickChrono() {
+  if (!SES) return; const left = Math.max(0, SES.end - Date.now());
+  $('#sCount').textContent = Math.ceil(left / 1000) + ' s';
+  $('#sBar').style.width = (100 - left / 600) + '%';
+  if (left <= 0) { clearInterval(SES.timer); finish(); }
+}
+function showTask() {
+  if (!SES) return;
+  if (SES.opts.chrono) { if (SES.idx >= SES.tasks.length) SES.tasks.push(SES.opts.gen()); $('#sCount').className = 's-count timer'; }
+  else {
+    if (SES.idx >= SES.tasks.length) return finish();
+    $('#sCount').className = 's-count'; $('#sCount').textContent = (SES.idx + 1) + ' / ' + SES.tasks.length;
+    $('#sBar').style.width = (SES.idx / SES.tasks.length * 100) + '%';
+  }
+  const t = SES.tasks[SES.idx]; SES.locked = false;
+  const stage = $('#sStage'), foot = $('#sFoot'); foot.innerHTML = ''; stage.scrollTop = 0;
+  R[t.kind](t, stage, foot);
+}
+function head(t) {
+  const qcls = t.qNum ? 'prompt num' : t.qJr ? 'prompt jr' : 'prompt';
+  return `<span class="tag" style="--c:var(--${t.tag.c})">${esc(t.tag.label)}</span>
+    <div><div class="ask">${esc(t.ask)}</div>
+    <div class="prompt-row" style="margin-top:6px"><div class="${qcls}">${esc(t.q)}</div>${t.qJr && t.speak ? spkBtn(t.speak) : ''}</div></div>`;
+}
+function noteOf(t) { return t.noteHtml ? t.noteHtml : t.note ? esc(t.note) : ''; }
+function next() { if (!SES) return; SES.idx++; showTask(); }
+function result(t, q) {
+  const ok = q > 0; SES.n++; if (ok) SES.ok++; logAnswer(ok);
+  if (t.onResult) t.onResult(q);
+  if (!ok && t.key && !SES.opts.chrono && !SES.requeued.has(t.key)) {
+    SES.requeued.add(t.key); const c = BYID[t.key.slice(0, -1)];
+    SES.tasks.splice(Math.min(SES.tasks.length, SES.idx + 4), 0, vocabQcm(c, t.key.slice(-1), true));
+  }
+  save();
+}
+function feedback(t, kind, extra = '') {
+  const title = kind === 'ok' ? pick(PRAISE) : kind === 'near' ? 'Presque !' : 'Bla… pas tout à fait';
+  const ansJr = t.optJr || t.aJr || (t.kind === 'type' && !t.numeric) || t.kind === 'build';
+  const ans = kind === 'ok' ? '' : `<div>Réponse : <b class="${ansJr ? 'jr' : ''}">${esc(t.answer)}</b></div>`;
+  const n = noteOf(t);
+  $('#sFoot').innerHTML = `<div class="fb ${kind}" role="status"><div class="fb-t">${title}</div>${ans}${extra}${n ? `<div class="note">${n}</div>` : ''}<button class="btn primary big" id="cont">Continuer</button></div>`;
+  $('#cont').onclick = next; $('#cont').focus({preventScroll: true});
+}
+const R = {
+  learn(t, stage, foot) {
+    const c = t.card; const cat = CAT[c.cat];
+    stage.innerHTML = `<span class="tag" style="--c:var(--${cat.c})">Nouveau mot · ${esc(cat.name)}</span>
+      <div class="learn" style="--c:var(--${cat.c})">
+        <div class="badge">À retenir</div>
+        <div class="prompt-row"><div class="big-jr">${esc(c.jr)}</div>${spkBtn(c.jr)}</div>
+        <div class="fr">${esc(c.fr)}</div>
+        ${c.note ? `<div class="note">Astuce : ${esc(c.note)}</div>` : ''}
+      </div>
+      <div class="note">Lis le mot à voix haute, puis imagine une petite scène qui relie les deux. Tu le retrouveras dans quelques secondes.</div>`;
+    foot.innerHTML = `<button class="btn primary big" id="cont">Compris</button>`;
+    introduce(c); save();
+    $('#cont').onclick = next; $('#cont').focus({preventScroll: true});
+  },
+  qcm(t, stage) {
+    stage.innerHTML = head(t) + `<div class="opts">${t.opts.map((o, i) => `<button class="opt ${t.optJr ? 'jr' : ''}" data-i="${i}"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join('')}</div>`;
+    stage.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (SES.locked) return; SES.locked = true;
+      const o = t.opts[+b.dataset.i]; const ok = norm(o) === norm(t.answer);
+      stage.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (norm(t.opts[+x.dataset.i]) === norm(t.answer)) x.classList.add('ok'); });
+      if (!ok) b.classList.add('no');
+      result(t, ok ? 2 : 0);
+      if (SES.opts.chrono) { setTimeout(next, ok ? 280 : 900); return; }
+      if (ok && t.speak && t.optJr) speak(t.speak);
+      feedback(t, ok ? 'ok' : 'bad');
+    });
+  },
+  type(t, stage, foot) {
+    stage.innerHTML = head(t) + `<form id="tf" autocomplete="off"><input id="ans" class="answer-inp" ${t.numeric ? 'inputmode="numeric"' : ''} autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${t.numeric ? 'Ex. 347' : 'Ta réponse en Jrjr'}" aria-label="Ta réponse"></form>`;
+    foot.innerHTML = `<div class="row2"><button class="btn" id="idk">Je ne sais pas</button><button class="btn primary" id="chk">Vérifier</button></div>`;
+    const inp = $('#ans');
+    const submit = (skip) => {
+      if (SES.locked) return; const v = inp.value; if (!skip && !v.trim()) { inp.focus(); return; }
+      SES.locked = true; inp.readOnly = true;
+      let kind = 'bad', extra = '';
+      if (!skip) {
+        if (t.numeric) { if (norm(v).replace(/ /g, '') === t.answer) kind = 'ok'; }
+        else {
+          const a = norm(v), b = norm(t.answer);
+          if (a === b) { kind = 'ok'; if (normAcc(v) !== normAcc(t.answer)) extra = `<div class="note">Attention à l'accent : <b class="jr">${esc(t.answer)}</b></div>`; }
+          else if (b.length >= 5 && lev(a, b) === 1) kind = 'near';
+          else if (t.tag.label === 'Nombres' && parseJr(v) !== null && parseJr(v) === parseJr(t.answer)) kind = 'ok';
+        }
+      }
+      inp.classList.add(kind === 'ok' ? 'ok' : 'no');
+      result(t, kind === 'ok' ? 2 : kind === 'near' ? 1 : 0);
+      if (kind === 'ok' && t.speak && !t.numeric) speak(t.speak);
+      feedback(t, kind, kind === 'near' ? `<div class="note">Tu as écrit « ${esc(v)} ». Compté comme difficile.</div>` : extra);
+    };
+    $('#tf').onsubmit = e => { e.preventDefault(); submit(false); };
+    $('#chk').onclick = () => submit(false); $('#idk').onclick = () => submit(true);
+    setTimeout(() => { try { inp.focus({preventScroll: true}); } catch (e) {} }, 60);
+  },
+  flash(t, stage, foot) {
+    stage.innerHTML = `<span class="tag" style="--c:var(--${t.tag.c})">${esc(t.tag.label)}</span>
+      <div class="flash"><div class="ask">${esc(t.ask)}</div><div class="${t.qJr ? 'big-jr' : 'prompt'}">${esc(t.q)}</div>
+      <div id="back" hidden><div class="sep"></div><div class="back" style="margin-top:14px"><div class="prompt-row"><div class="${t.aJr ? 'big-jr' : 'prompt'}">${esc(t.answer)}</div>${spkBtn(t.speak)}</div>${noteOf(t) ? `<div class="note">${noteOf(t)}</div>` : ''}</div></div></div>
+      <div class="note" id="fhint">Dis la réponse dans ta tête (ou à voix haute), puis retourne la carte.</div>`;
+    foot.innerHTML = `<button class="btn primary big" id="flip">Retourner la carte</button>`;
+    $('#flip').onclick = () => {
+      $('#back').hidden = false; $('#fhint').textContent = 'Sois honnête : à quel point c\'était facile ?';
+      const s = S.cards[t.key] || newState();
+      const lab = ['Raté', 'Difficile', 'Bien', 'Facile'];
+      foot.innerHTML = `<div class="grades">${lab.map((l, q) => `<button class="g${q}" data-q="${q}">${l}<span>${fmtInt(q === 0 ? 0 : Math.min(365, nextInterval(s, q)))}</span></button>`).join('')}</div>`;
+      foot.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { if (SES.locked) return; SES.locked = true; result(t, +b.dataset.q); next(); });
+      if (t.aJr) speak(t.speak);
+    };
+    $('#flip').focus({preventScroll: true});
+  },
+  build(t, stage, foot) {
+    stage.innerHTML = head(t) + `<div class="slots" id="slots" aria-label="Ta phrase"></div><div class="bank" id="bank">${t.bank.map((w, i) => `<button class="tile" data-i="${i}">${esc(w)}</button>`).join('')}</div>`;
+    foot.innerHTML = `<div class="row2"><button class="btn" id="idk">Je ne sais pas</button><button class="btn primary" id="chk" disabled>Vérifier</button></div>`;
+    const chosen = [];
+    const draw = () => {
+      $('#slots').innerHTML = chosen.map((i, k) => `<button class="tile" data-k="${k}">${esc(t.bank[i])}</button>`).join('');
+      stage.querySelectorAll('#bank .tile').forEach(b => b.classList.toggle('used', chosen.includes(+b.dataset.i)));
+      $('#chk').disabled = !chosen.length;
+      $('#slots').querySelectorAll('.tile').forEach(b => b.onclick = () => { if (SES.locked) return; chosen.splice(+b.dataset.k, 1); draw(); });
+    };
+    stage.querySelectorAll('#bank .tile').forEach(b => b.onclick = () => { if (SES.locked || chosen.includes(+b.dataset.i)) return; chosen.push(+b.dataset.i); draw(); });
+    const submit = skip => {
+      if (SES.locked) return; SES.locked = true;
+      const ok = !skip && norm(chosen.map(i => t.bank[i]).join(' ')) === norm(t.answerTokens.join(' '));
+      result(t, ok ? 2 : 0); if (ok) speak(t.speak);
+      feedback(t, ok ? 'ok' : 'bad');
+    };
+    $('#chk').onclick = () => submit(false); $('#idk').onclick = () => submit(true);
+  }
+};
+document.addEventListener('keydown', e => {
+  if (!SES || SES.done) return;
+  if (/^[1-4]$/.test(e.key) && !SES.locked && document.activeElement?.tagName !== 'INPUT') { const b = $(`#sStage .opt[data-i="${+e.key - 1}"]`); if (b) b.click(); }
+});
+function finish() {
+  if (!SES) return; clearInterval(SES.timer); SES.done = true;
+  const chrono = SES.opts.chrono; let record = false;
+  if (chrono && SES.ok > (S.best.chrono || 0)) { S.best.chrono = SES.ok; record = true; save(); }
+  const pct = SES.n ? Math.round(SES.ok / SES.n * 100) : 0;
+  $('#sBar').style.width = '100%'; $('#sCount').textContent = '';
+  const title = chrono ? (record ? 'Nouveau record !' : 'Temps écoulé') : pct >= 85 ? 'Priorio !' : pct >= 60 ? 'Prio !' : 'Session terminée';
+  $('#sStage').innerHTML = `<div class="end"><div class="eyebrow">${chrono ? 'Chrono 60 s' : 'Résultat'}</div>
+    <div class="big">${chrono ? SES.ok : pct + '%'}</div><h2>${title}</h2>
+    <p class="muted">${chrono ? `${SES.ok} bonnes réponses sur ${SES.n} · record : ${S.best.chrono}` : `${SES.ok} bonnes réponses sur ${SES.n}${SES.n - SES.ok ? '. Les erreurs reviendront bientôt dans tes révisions.' : '.'}`}</p>
+    <div class="stats"><div class="stat"><b>${streak()}</b><span>jours de suite</span></div><div class="stat"><b>${dayRec().a}</b><span>réponses aujourd'hui</span></div><div class="stat"><b>${CARDS.filter(c => cardLevel(c) === 2).length}</b><span>mots maîtrisés</span></div></div></div>`;
+  const again = SES.opts.again;
+  $('#sFoot').innerHTML = `<div class="row2">${again ? '<button class="btn" id="again">Recommencer</button>' : '<span></span>'}<button class="btn primary" id="done">Terminer</button></div>`;
+  $('#done').onclick = closeSession; $('#done').focus({preventScroll: true});
+  if (again) $('#again').onclick = () => { const o = SES.opts; clearInterval(SES.timer); SES = null; const tasks = again(); if (tasks.length) openSession(tasks, o); else closeSession(); };
+}
+
+/* ============ views ============ */
+let TAB = 'home', LEXCAT = 'all', LEXQ = '', CONJV = 0, CONJT = 'pr', CONFIRM = false;
+const view = $('#view');
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; CONFIRM = false; render(); view.scrollTop = 0; });
+function render() {
+  document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.tab === TAB) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  ({home: vHome, drills: vDrills, lex: vLex, gram: vGram})[TAB]();
+}
+function startDaily() { openSession(buildDaily(), {again: buildDaily}); }
+
+function vHome() {
+  const due = dueKeys().length, nl = newLeft(), d = S.days[today()] || {a: 0}, goal = 20;
+  const pctGoal = Math.min(1, d.a / goal), C = 2 * Math.PI * 36;
+  const started = CARDS.filter(c => cardLevel(c) > 0).length, mastered = CARDS.filter(c => cardLevel(c) === 2).length;
+  const msg = due + nl === 0 ? (unseen().length ? 'Tout est à jour. Reviens demain pour la suite, ou entraîne-toi librement.' : 'Tu as vu tous les mots. Les révisions arrivent au bon moment.') :
+    `${due ? due + ' carte' + (due > 1 ? 's' : '') + ' à revoir' : ''}${due && nl ? ' et ' : ''}${nl ? nl + ' nouveau' + (nl > 1 ? 'x' : '') + ' mot' + (nl > 1 ? 's' : '') : ''} t'attendent.`;
+  const wod = CARDS[(Math.floor(Date.now() / DAY) * 7) % CARDS.length]; const wc = CAT[wod.cat];
+  const days = [...Array(7)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - 6 + i); return {k: dkey(x), l: x.toLocaleDateString('fr-FR', {weekday: 'narrow'}), a: S.days[dkey(x)]?.a || 0}; });
+  const maxA = Math.max(goal, ...days.map(x => x.a));
+  const dateStr = new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
+  view.innerHTML = `<div class="stack">
+    <section class="hero">
+      <div><div class="eyebrow">${esc(dateStr)}</div><h1 class="jr">Acala !</h1><p>${esc(msg)}</p></div>
+      <div class="ring" role="img" aria-label="Objectif du jour : ${d.a} sur ${goal} réponses"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="var(--surface2)" stroke-width="9"/><circle cx="43" cy="43" r="36" fill="none" stroke="var(--good)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pctGoal)}"/></svg><div class="lbl"><b>${d.a}</b><span>/ ${goal}</span></div></div>
+      <button class="btn primary big" id="goDaily" ${due + nl ? '' : 'disabled'}>${due + nl ? 'Commencer la révision' : 'Révision du jour terminée'}</button>
+    </section>
+    <section class="card wod" style="--c:var(--${wc.c})"><div class="eyebrow">Mot du jour · ${esc(wc.name)}</div><div class="prompt-row"><div class="w">${esc(wod.jr)}</div>${spkBtn(wod.jr)}</div><div class="f">${esc(wod.fr)}</div>${wod.note ? `<div class="n">${esc(wod.note)}</div>` : ''}</section>
+    <section><div class="h-sec">Ta progression <small>${started} / ${CARDS.length} mots vus</small></div>
+      <div class="stats"><div class="stat"><b>${streak()}</b><span>jours de suite</span></div><div class="stat"><b>${started}</b><span>mots en cours</span></div><div class="stat"><b>${mastered}</b><span>maîtrisés</span></div></div>
+      <div class="card" style="margin-top:10px"><div class="h-sec" style="margin-bottom:4px;font-size:13px">7 derniers jours <small>réponses par jour</small></div>
+      <div class="week">${days.map(x => `<div><i class="${x.a >= goal ? 'on' : ''}" style="height:${Math.max(6, x.a / maxA * 52)}px" title="${x.a}"></i><span>${esc(x.l)}</span></div>`).join('')}</div></div>
+    </section>
+    <section><div class="h-sec">Thèmes <small>touche pour t'entraîner</small></div>
+      <div class="themes">${CATS.map(cat => { const cs = CARDS.filter(c => c.cat === cat.id); const sc = cs.reduce((s, c) => s + cardScore(c), 0) / cs.length; const seen = cs.filter(c => cardLevel(c)).length;
+        return `<button class="theme" data-cat="${cat.id}" style="--c:var(--${cat.c})"><div class="t1"><b>${esc(cat.name)}</b><small>${cat.c}</small></div><div class="bar"><i style="width:${Math.round(sc * 100)}%"></i></div><div class="meta">${seen} / ${cs.length} vus</div></button>`; }).join('')}</div>
+    </section>
+    ${settingsHtml()}
+  </div>`;
+  const g = $('#goDaily'); if (g) g.onclick = startDaily;
+  view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { const id = b.dataset.cat; openSession(buildTheme(id), {again: () => buildTheme(id)}); });
+  bindSettings();
+}
+function settingsHtml() {
+  return `<section><div class="h-sec">Réglages</div><div class="card g-card">
+    <p style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>Nouveaux mots par jour</span><span class="stepper"><button class="icon-btn" id="npdMinus" aria-label="Moins">–</button><b>${S.set.newPerDay}</b><button class="icon-btn" id="npdPlus" aria-label="Plus">+</button></span></p>
+    <p class="muted" style="font-size:14px">Sur iPhone : ouvre cette page dans Safari, touche Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli.</p>
+    ${CONFIRM ? `<div class="confirm"><span>Effacer toute ta progression ?</span><button class="btn" id="rstNo">Annuler</button><button class="btn" id="rstYes" style="background:var(--bad);color:#fff">Effacer</button></div>` : `<button class="btn ghost" id="rst" style="padding-left:0">Réinitialiser ma progression</button>`}
+  </div></section>`;
+}
+function bindSettings() {
+  const st = d => { S.set.newPerDay = Math.max(2, Math.min(30, S.set.newPerDay + d)); save(); render(); };
+  $("#npdMinus").onclick = () => st(-2); $("#npdPlus").onclick = () => st(2);
+  if ($('#rst')) $('#rst').onclick = () => { CONFIRM = true; render(); };
+  if ($('#rstNo')) $('#rstNo').onclick = () => { CONFIRM = false; render(); };
+  if ($('#rstYes')) $('#rstYes').onclick = () => { S = blank(); CONFIRM = false; save(); render(); };
+}
+
+function vDrills() {
+  const due = dueKeys().length + newLeft();
+  const pool = () => { const s = CARDS.filter(c => cardLevel(c)); return s.length >= 8 ? s : CARDS.filter(c => ['base', 'pron', 'quest', 'coul', 'anim'].includes(c.cat)); };
+  view.innerHTML = `<div class="stack">
+    <section><div class="eyebrow">Exercices</div><h1 class="jr" style="font-size:28px;margin-top:4px">Entraîne-toi</h1></section>
+    <section class="drills">
+      <button class="drill" id="dDaily" style="--c:var(--huwa)"><div class="ic">Ar</div><div><b>Révision espacée</b><span>${due ? due + ' cartes prévues aujourd\'hui' : 'À jour. Les cartes reviennent juste avant l\'oubli.'}</span></div><div class="go">›</div></button>
+      <button class="drill" id="dConj" style="--c:var(--riwa)"><div class="ic">-ina</div><div><b>Conjugaison</b><span>Pronom + radical + terminaison, 16 verbes</span></div><div class="go">›</div></button>
+      <button class="drill" id="dNum" style="--c:var(--owa)"><div class="ic">Ko</div><div><b>Nombres</b><span>De Blo (0) à Tumagtucentudotu (9 999)</span></div><div class="go">›</div></button>
+      <button class="drill" id="dSent" style="--c:var(--gewa)"><div class="ic">Oub</div><div><b>Phrases</b><span>Remets les mots dans l'ordre, comprends des phrases</span></div><div class="go">›</div></button>
+      <button class="drill" id="dChrono" style="--c:var(--mawa)"><div class="ic">60</div><div><b>Chrono 60 s</b><span>Un maximum de bonnes réponses${S.best.chrono ? ' · record ' + S.best.chrono : ''}</span></div><div class="go">›</div></button>
+    </section>
+    <section><div class="h-sec">Temps pour la conjugaison</div><div class="chips">${TENSES.map(t => `<button class="chip" data-t="${t.id}" aria-pressed="${S.set.tenses.includes(t.id)}" style="--c:var(--riwa)">${t.name} <span class="muted">-${t.end}</span></button>`).join('')}</div></section>
+    <section><div class="h-sec">Niveau des nombres</div><div class="chips">${NUM_LVLS.map((l, i) => `<button class="chip" data-l="${i}" aria-pressed="${S.set.numLvl === i}" style="--c:var(--owa)">jusqu'à ${l[2].split('–')[1].trim()}</button>`).join('')}</div></section>
+    <section><div class="h-sec">Par thème</div><div class="chips">${CATS.map(c => `<button class="chip" data-cat="${c.id}" style="--c:var(--${c.c})">${esc(c.name)}</button>`).join('')}</div></section>
+  </div>`;
+  $('#dDaily').onclick = () => { const t = buildDaily(); if (t.length) openSession(t, {again: buildDaily}); else { TAB = 'home'; render(); } };
+  const conj = () => [...Array(12)].map(() => conjTask(S.set.tenses));
+  $('#dConj').onclick = () => openSession(conj(), {again: conj});
+  const nums = () => [...Array(12)].map(() => numTask(S.set.numLvl));
+  $('#dNum').onclick = () => openSession(nums(), {again: nums});
+  const sents = () => { const out = []; const used = new Set(); while (out.length < 10) { const t = sentTask(); if (!used.has(t.q) || used.size >= SENT.length) { used.add(t.q); out.push(t); } } return out; };
+  $('#dSent').onclick = () => openSession(sents(), {again: sents});
+  const chronoGen = () => { const p = pool(); const c = pick(p); return Math.random() < .2 && S.set.tenses.length ? conjTask(S.set.tenses) : Object.assign(vocabQcm(c, Math.random() < .5 ? '>' : '<', true), {key: null, onResult: null}); };
+  $('#dChrono').onclick = () => openSession([chronoGen()], {chrono: true, gen: chronoGen, again: () => [chronoGen()]});
+  view.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const id = b.dataset.t; const s = new Set(S.set.tenses); s.has(id) ? s.delete(id) : s.add(id); if (!s.size) return; S.set.tenses = TENSES.map(t => t.id).filter(x => s.has(x)); save(); render(); });
+  view.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { S.set.numLvl = +b.dataset.l; save(); render(); });
+  view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { const id = b.dataset.cat; openSession(buildTheme(id), {again: () => buildTheme(id)}); });
+}
+
+function vLex() {
+  view.innerHTML = `<div class="stack">
+    <section><div class="eyebrow">Lexique</div><h1 class="jr" style="font-size:28px;margin-top:4px">${CARDS.length} mots</h1></section>
+    <input class="search" id="lexq" type="search" placeholder="Chercher en français ou en Jrjr" value="${esc(LEXQ)}" aria-label="Chercher un mot">
+    <div class="chips"><button class="chip" data-c="all" aria-pressed="${LEXCAT === 'all'}">Tout</button>${CATS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${LEXCAT === c.id}" style="--c:var(--${c.c})">${esc(c.name)}</button>`).join('')}</div>
+    <div class="legend"><span><i class="dot" style="width:10px;height:10px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);display:inline-block"></i>pas encore vu</span><span><i style="width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--accent) 45%,var(--surface));display:inline-block"></i>en cours</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--good);display:inline-block"></i>maîtrisé</span></div>
+    <div id="lexlist"></div>
+  </div>`;
+  const draw = () => {
+    const q = norm(LEXQ);
+    const list = CARDS.filter(c => (LEXCAT === 'all' || c.cat === LEXCAT) && (!q || norm(c.fr + ' ' + c.jr + ' ' + c.note).includes(q)));
+    $('#lexlist').innerHTML = list.length ? `<div class="lex">${list.map(c => `<div class="lex-row"><i class="dot s${cardLevel(c)}"></i><div class="fr">${esc(c.fr)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</div><div class="jrw">${esc(c.jr)}</div>${spkBtn(c.jr) || '<span></span>'}</div>`).join('')}</div>` : `<p class="muted">Aucun mot ne correspond à « ${esc(LEXQ)} ».</p>`;
+  };
+  draw();
+  $('#lexq').oninput = e => { LEXQ = e.target.value; draw(); };
+  view.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { LEXCAT = b.dataset.c; view.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === LEXCAT)); draw(); });
+}
+
+function vGram() {
+  view.innerHTML = `<div class="stack">
+    <section><div class="eyebrow">Grammaire</div><h1 class="jr" style="font-size:28px;margin-top:4px">Fiche Jrjr</h1></section>
+    <section><div class="h-sec">Pronoms <small>pluriel = ro + singulier</small></div><div class="tbl-wrap"><table><thead><tr><th>Français</th><th>Jrjr</th><th>Possessif</th></tr></thead><tbody>
+      ${[['Je','Quo','Mien'],['Tu','Que','Tien'],['Il / Elle','Qua','Leur'],['Nous','Roquo','Notre'],['Vous','Roque','Votre'],['Ils / Elles','Roqua','Leurs']].map(r => `<tr><td>${r[0]}</td><td class="jr">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></section>
+    <section><div class="h-sec">Conjugueur</div><div class="card">
+      <div class="ctl"><select id="cv" aria-label="Verbe">${VERBS.map((v, i) => `<option value="${i}" ${i === CONJV ? 'selected' : ''}>${v.fr} · ${v.r}</option>`).join('')}</select>
+      <select id="ct" aria-label="Temps">${TENSES.map(t => `<option value="${t.id}" ${t.id === CONJT ? 'selected' : ''}>${t.name} (-${t.end})</option>`).join('')}</select></div>
+      <div class="tbl-wrap" id="ctab"></div></div></section>
+    <section><div class="h-sec">Les 5 temps</div><div class="tbl-wrap"><table><thead><tr><th>Temps</th><th>Fin</th><th>Exemple</th></tr></thead><tbody>
+      ${[['Présent','-ina','Quo mipina = je dors'],['Passé','-arté','Qua vorarté = il a mangé'],['Futur','-ur','Que tirur = tu iras'],['Passé lointain','-artété',"Quo vorartété = j'avais mangé il y a longtemps"],['Futur lointain','-urur','Roquo melurur = nous parlerons (bien plus tard)']].map(r => `<tr><td>${r[0]}</td><td class="jr">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+      <p class="note" style="margin:8px 0 0">Les lointains doublent la fin : arté → artété, ur → urur.</p></section>
+    <section><div class="h-sec">Deux verbes à la suite</div><div class="card g-card"><p>Les deux verbes se conjuguent. Le second prend le temps où l'action se passe.</p>
+      <div class="tbl-wrap"><table><tbody>${[['Quo nirina tirina','Je veux y aller (maintenant)'],['Quo nirina tirur','Je veux y aller (plus tard)'],['Quo nirarté tirur','Je voulais y aller (après)'],['Quo bla nirina tirur','Je ne veux pas y aller']].map(r => `<tr><td class="jr">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div></section>
+    <section><div class="h-sec">Pronoms compléments <small>me, te, le, nous…</small></div><div class="card g-card"><p>Le pronom garde la même forme et se place après le verbe, comme un complément.</p>
+      <div class="tbl-wrap"><table><tbody>${[['Quo marina que',"Je t'aime (je aimer toi)"],['Qua valina quo','Il me voit (il voit moi)'],['Roquo bla marina roqua','Nous ne les aimons pas'],['Que dalarté ulo quo',"Tu m'as donné de l'eau"]].map(r => `<tr><td class="jr">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div></section>
+    <section><div class="h-sec">Noms et adjectifs</div><div class="card g-card">
+      <p><b>Adjectif :</b> il se place après le nom.</p>
+      <p><b>Pluriel :</b> on ajoute <b class="jr">-fis</b> à la fin du nom.</p>
+      <p><b>Article :</b> pas de déterminant, ou seulement <b class="jr">Yo</b>.</p>
+      <p><b>Possessif :</b> c'est le pronom lui-même : quo, que, qua, roquo, roque, roqua.</p>
+      <p><b>Sujet :</b> il vient toujours en premier, même quand c'est un nom. Seul l'impératif met le verbe d'abord.</p>
+      <div class="tbl-wrap"><table><tbody>${[['Teutoulou cas vorina','Le chat noir mange'],['Teulado magrio mipina','Le grand chien dort'],['Teutouloufis vorina','Les chats mangent'],['Equapiro vorina eliagriwa','Maman mange une pomme']].map(r => `<tr><td class="jr">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div></section>
+    <section><div class="h-sec">Types de phrases</div><div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Construction</th><th>Exemple</th></tr></thead><tbody>
+      ${[['Affirmative','Sujet + verbe + complément','Quo valina teutoulou'],['Interrogative','Sujet + verbe + complément + ar','Que somina prio ar'],['Négative','Sujet + bla + verbe + complément','Quo bla vorina'],['Impérative','Verbe + sujet (+ complément)','Vor que ! · Cat !']].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="jr">${r[2]}</td></tr>`).join('')}</tbody></table></div></section>
+    <section><div class="h-sec">Mots interrogatifs <small>tous commencent par Ar-</small></div><div class="tbl-wrap"><table><tbody>
+      ${RAW.quest.map(r => `<tr><td>${r[0]}</td><td class="jr">${r[1]}</td><td class="muted">${r[2]}</td></tr>`).join('')}</tbody></table></div></section>
+    <section><div class="h-sec">Nombres <small>K de 1 à 5, T de 6 à 9</small></div><div class="card g-card">
+      <div class="digits">${DIG.map((d, i) => `<div class="${i >= 6 ? 't' : ''}"><b>${cap(d)}</b><span>${i}</span></div>`).join('')}</div>
+      <p style="margin-top:12px">6 = To répond à 1 = Ko, 7 = Ta à 2 = Ka… Dizaines <b class="jr">-do</b>, centaines <b class="jr">-cen</b>, milliers <b class="jr">-mag</b>. On écrit du plus grand au plus petit, tout collé.</p>
+      <label class="eyebrow" for="numIn">Convertisseur</label>
+      <input class="inp" id="numIn" style="margin-top:6px" placeholder="Tape 347 ou Kicenkudota" autocapitalize="off" autocorrect="off" spellcheck="false" value="2026">
+      <div id="numOut"></div></div></section>
+  </div>`;
+  const drawConj = () => { const v = VERBS[CONJV]; $('#ctab').innerHTML = `<table><tbody>${PRON.map((p, i) => `<tr><td class="jr">${esc(jrConj(v, i, CONJT))}</td><td>${esc(frConj(v, i, CONJT))}</td></tr>`).join('')}</tbody></table>`; };
+  drawConj();
+  $('#cv').onchange = e => { CONJV = +e.target.value; drawConj(); };
+  $('#ct').onchange = e => { CONJT = e.target.value; drawConj(); };
+  const drawNum = () => {
+    const v = $('#numIn').value.trim(); const out = $('#numOut'); if (!v) { out.innerHTML = ''; return; }
+    const digits = v.replace(/[\s.]/g, '');
+    if (/^\d+$/.test(digits)) { const n = +digits; out.innerHTML = n > 9999 ? '<p class="muted" style="margin-top:10px">La fiche va jusqu\'à 9 999.</p>' : `<div class="conv-out">${esc(numJr(n))}</div><div class="parts">${partsHtml(n)}</div>`; return; }
+    const n = parseJr(v); out.innerHTML = n === null ? '<p class="muted" style="margin-top:10px">Ce mot ne correspond à aucun nombre.</p>' : `<div class="conv-out">${n.toLocaleString('fr-FR')}</div><div class="parts">${partsHtml(n)}</div>`;
+  };
+  drawNum(); $('#numIn').oninput = drawNum;
+}
+
+render();
+setSync('local');
+setTimeout(() => initRemote(), 0);
+</script>
+
+</body></html>
